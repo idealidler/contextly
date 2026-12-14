@@ -5,7 +5,8 @@ import {
     normalizeModel,
     parseMultilineList,
     parseTags,
-    summarizeContext
+    summarizeContext,
+    toStoredModel
 } from './prompt';
 import {
     ContextlyStorageError,
@@ -199,20 +200,11 @@ export function setupContextly(
             }
 
             const normalized = normalizeModel(modelName, existing);
-            setModelEntry(rules, modelName, {
-                context: normalized.context,
-                description: normalized.description || undefined,
-                tags: normalized.tags,
-                intent: normalized.intent || undefined,
-                role: normalized.role || undefined,
-                task: normalized.task || undefined,
-                constraints: normalized.constraints,
-                outputFormat: normalized.outputFormat || undefined,
-                examples: normalized.examples || undefined,
-                successCriteria: normalized.successCriteria,
-                updatedAt: normalized.updatedAt,
-                lastUsedAt: new Date().toISOString()
-            });
+            setModelEntry(
+                rules,
+                modelName,
+                toStoredModel(normalized, { lastUsedAt: new Date().toISOString() })
+            );
             await writeRulesFile(host.fs, rulesUri, rules);
             return rules;
         } catch {
@@ -733,20 +725,25 @@ export function setupContextly(
                     ? new Date().toISOString()
                     : previousLastUsedAt;
 
-                const storedModel: StoredModel = {
-                    context: modelContext,
-                    description: description || undefined,
-                    tags,
-                    intent: intent || undefined,
-                    role: role || undefined,
-                    task: task || undefined,
-                    constraints,
-                    outputFormat: outputFormat || undefined,
-                    examples: examples || undefined,
-                    successCriteria,
-                    updatedAt: new Date().toISOString(),
-                    lastUsedAt: nextLastUsedAt
-                };
+                const storedModel: StoredModel = toStoredModel(
+                    {
+                        name: modelName,
+                        context: modelContext,
+                        description,
+                        tags,
+                        intent,
+                        role,
+                        task,
+                        constraints,
+                        outputFormat,
+                        examples,
+                        successCriteria
+                    },
+                    {
+                        updatedAt: new Date().toISOString(),
+                        lastUsedAt: nextLastUsedAt
+                    }
+                );
 
                 setModelEntry(rulesData, modelName, storedModel);
 

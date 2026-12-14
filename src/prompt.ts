@@ -76,6 +76,26 @@ export function normalizeModel(name: string, value: LegacyModel | StoredModel): 
     };
 }
 
+export function toStoredModel(
+    model: NormalizedModel,
+    timestamps?: { updatedAt?: string; lastUsedAt?: string }
+): StoredModel {
+    return {
+        context: model.context,
+        description: model.description || undefined,
+        tags: model.tags.length > 0 ? model.tags : undefined,
+        intent: model.intent || undefined,
+        role: model.role || undefined,
+        task: model.task || undefined,
+        constraints: model.constraints.length > 0 ? model.constraints : undefined,
+        outputFormat: model.outputFormat || undefined,
+        examples: model.examples || undefined,
+        successCriteria: model.successCriteria.length > 0 ? model.successCriteria : undefined,
+        updatedAt: timestamps?.updatedAt ?? model.updatedAt,
+        lastUsedAt: timestamps?.lastUsedAt ?? model.lastUsedAt
+    };
+}
+
 export function buildPrompt(model: NormalizedModel): string {
     const sections: string[] = ['<prompt>', `  <name>${model.name}</name>`];
 

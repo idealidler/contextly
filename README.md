@@ -12,27 +12,22 @@ Contextly helps you keep prompt context close to the codebase it belongs to. Ins
 
 ## Current Features
 
-- **Fast context picker:** Use the status bar to search contexts by name, description, tags, or content.
-- **Structured prompt entries:** Store prompt metadata plus `intent`, `task`, `context`, `constraints`, and `output format`.
-- **Two output modes:** Copy a formatted prompt to the clipboard or open chat with the prompt prefilled.
-- **Visual management UI:** Create, edit, rename, tag, search, and delete contexts from the built-in dashboard.
+- **Fast context picker:** Use the status bar to search contexts by name, description, tags, or content, and copy or open in chat in one click.
+- **Simple by default, structured when needed:** Save prompts with just a `name`, optional `tags`, and `context` — or expand optional details (`description`, `role`, `intent`, `task`, `constraints`, `output format`, `success criteria`, `examples`).
+- **Two output modes:** Copy a formatted XML prompt to the clipboard or open chat with the prompt prefilled.
+- **Visual management UI:** Browse, search, create, edit, rename, tag, and delete contexts from the built-in dashboard.
 - **Backward-compatible storage:** Older `.contextly.json` files that store plain strings still work.
 
 ## Quick Start
 
 1. Open a folder or workspace in VS Code.
-2. Click the `Contextly` status bar item, or run `Contextly: Manage Contexts`.
-3. Create a prompt with:
-   - a clear name
-   - a short description
-   - optional tags like `dax`, `finance`, or `reporting`
-   - the prompt intent
-   - the concrete task
-   - the supporting context
-   - the main constraints and expected output format
-4. Use `Contextly: Select Context` to choose how to use it:
-   - copy to clipboard
-   - open chat with the prompt prefilled
+2. Run `Contextly: Manage Contexts` (or click `Contextly` in the status bar when `.contextly.json` exists).
+3. Click **+ New Context** and enter:
+   - a **Prompt Name**
+   - optional **Tags** like `dax`, `finance`, or `reporting`
+   - your **Context** (schema notes, conventions, or domain rules)
+   - *(Optional)* expand **Optional prompt details** for description, role, intent, task, constraints, output format, success criteria, or examples
+4. Click **Save** or **Save & Copy**, or use `Contextly: Select Context` to copy to clipboard or open directly in Copilot Chat.
 
 ## Example `.contextly.json`
 

@@ -7,7 +7,8 @@ import {
     normalizeModel,
     parseMultilineList,
     parseTags,
-    summarizeContext
+    summarizeContext,
+    toStoredModel
 } from '../prompt';
 import {
     ContextlyStorageError,
@@ -282,10 +283,44 @@ suite('Contextly Core & Security Unit Suite', () => {
             assert.strictEqual(summarizeContext('short   text', 90), 'short text');
             assert.strictEqual(summarizeContext('x'.repeat(100), 20), `${'x'.repeat(17)}...`);
         });
+
+        test('toStoredModel omits empty optional fields and arrays for minimal prompts', () => {
+            const minimal = normalizeModel('Quick', 'Only core context');
+            const storedMinimal = toStoredModel(minimal, { updatedAt: '2026-12-14T00:00:00.000Z' });
+            assert.deepStrictEqual(storedMinimal, {
+                context: 'Only core context',
+                description: undefined,
+                tags: undefined,
+                intent: undefined,
+                role: undefined,
+                task: undefined,
+                constraints: undefined,
+                outputFormat: undefined,
+                examples: undefined,
+                successCriteria: undefined,
+                updatedAt: '2026-12-14T00:00:00.000Z',
+                lastUsedAt: undefined
+            });
+            const roundTripped = JSON.parse(serializeRulesContent({ models: { Quick: storedMinimal } })) as {
+                models: { Quick: Record<string, unknown> };
+            };
+            assert.deepStrictEqual(Object.keys(roundTripped.models.Quick), ['context', 'updatedAt']);
+
+            const rich = normalizeModel('Rich', {
+                context: 'Core',
+                tags: ['a'],
+                constraints: ['c1'],
+                successCriteria: ['s1']
+            });
+            const storedRich = toStoredModel(rich);
+            assert.deepStrictEqual(storedRich.tags, ['a']);
+            assert.deepStrictEqual(storedRich.constraints, ['c1']);
+            assert.deepStrictEqual(storedRich.successCriteria, ['s1']);
+        });
     });
 
     suite('Webview HTML CSP, Nonce & Handshake Verification', () => {
-        test('generates strict CSP HTML with nonce, no inline styles, no raw JSON, and private IIFE', () => {
+        test('generates strict CSP HTML with nonce, progressive disclosure, no inline styles, no raw JSON, and private IIFE', () => {
             const nonce = generateNonce();
             assert.ok(/^[a-f0-9]{32}$/.test(nonce));
 
@@ -308,6 +343,48 @@ suite('Contextly Core & Security Unit Suite', () => {
             assert.ok(html.includes('const vscode = acquireVsCodeApi();'));
             assert.ok(html.includes("vscode.postMessage({ command: 'ready' });"));
             assert.strictEqual(html.includes('let savedModels = []'), true);
+
+            // Single-focus List <-> Editor views & progressive disclosure structure
+            assert.ok(html.includes('id="listView"'));
+            assert.ok(html.includes('id="editorView" class="editor-panel is-hidden"'));
+            assert.ok(html.includes('id="newContextBtn"'));
+            assert.ok(html.includes('id="backToListBtn"'));
+            assert.ok(html.includes('id="cancelEditBtn"'));
+            assert.ok(html.includes('<details id="optionalFieldsDetails" class="disclosure-box">'));
+            assert.ok(html.includes('id="optionalSummaryMeta"'));
+            assert.ok(html.includes('id="nameFieldError"'));
+            assert.ok(html.includes('id="contextFieldError"'));
+            assert.ok(html.includes('id="resultCount"'));
+
+            // Core 3 fields sit before optionalFieldsDetails; 8 optional fields sit inside it
+            const optionalStart = html.indexOf('id="optionalFieldsDetails"');
+            const previewStart = html.indexOf('id="promptPreviewDetails"');
+            assert.ok(optionalStart > 0 && previewStart > optionalStart);
+
+            for (const coreId of ['id="modelName"', 'id="modelTags"', 'id="modelContext"']) {
+                const pos = html.indexOf(coreId);
+                assert.ok(pos > 0 && pos < optionalStart, `Expected ${coreId} before optionalFieldsDetails`);
+            }
+
+            for (const optionalId of [
+                'id="modelDescription"',
+                'id="modelRole"',
+                'id="modelIntent"',
+                'id="modelTask"',
+                'id="modelConstraints"',
+                'id="modelOutputFormat"',
+                'id="modelSuccessCriteria"',
+                'id="modelExamples"'
+            ]) {
+                const pos = html.indexOf(optionalId);
+                assert.ok(
+                    pos > optionalStart && pos < previewStart,
+                    `Expected ${optionalId} inside optionalFieldsDetails`
+                );
+            }
+
+            // Search includes model.role
+            assert.ok(html.includes("model.role || ''"));
 
             // Required UI elements: Save & Save & Copy, inline error, XML preview, workspace selector
             assert.ok(html.includes('id="saveOnlyBtn"'));

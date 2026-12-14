@@ -6,6 +6,14 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 ## [Unreleased]
 
+## [0.0.7]
+
+- Simplified the Dashboard into a focused List View and Editor View (`+ New Context` / `Back to Contexts`) with an actionable empty state
+- Reduced default editor fields to the 3 core essentials (`Prompt Name`, `Tags`, `Context`) and consolidated the remaining 8 optional fields into a single collapsed `Optional prompt details` disclosure with live field count and auto-expand on edit
+- Decluttered context cards into compact 3-row layouts with quiet metadata, `Structured fields` indicators, `~tokens · last used` summary, and clear button hierarchy
+- Added field-level inline error hints, keyboard shortcuts (`/` to search, `Escape` to go back/clear, `Cmd/Ctrl+Enter` to save), and included `role` in dashboard search
+- Omitted empty optional arrays when writing `.contextly.json` via `toStoredModel`
+
 ## [0.0.6]
 
 - Hardened dashboard Webview with strict nonce-based CSP, `localResourceRoots: []`, `postMessage` initialization handshake, and singleton panel reuse
